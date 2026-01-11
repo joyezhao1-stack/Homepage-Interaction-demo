@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联想控股 - 业务布局</title>
+    <style>
+        /* --- 全局重置 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0b1d55 0%, #102a71 100%);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- 顶部导航栏 --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 60px;
+            font-size: 12px;
+            opacity: 0.8;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-right: 1px solid rgba(255,255,255,0.3);
+            padding-right: 20px;
+            margin-right: 0;
+        }
+        
+        .stock-code {
+            font-family: Arial, sans-serif;
+            color: #aaa;
+        }
+        
+        .lang-switch {
+            color: #fff;
+            margin-left: 10px;
+        }
+        .lang-switch span.active {
+            border-bottom: 1px solid #fff;
+            padding-bottom: 2px;
+        }
+
+        .menu-icon {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            cursor: pointer;
+        }
+        .menu-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border-radius: 2px;
+        }
+
+        /* --- 主要内容区域容器 --- */
+        .main-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 60px; /* 避开header */
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 400;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        /* --- 标签切换 --- */
+        .tabs {
+            display: flex;
+            gap: 80px;
+            margin-bottom: 40px;
+            font-size: 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tab-item {
+            cursor: pointer;
+            padding-bottom: 10px;
+            opacity: 0.6;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-item:hover {
+            opacity: 1;
+        }
+
+        .tab-item.active {
+            opacity: 1;
+            border-bottom: 2px solid #fff;
+        }
+
+        /* --- 内容切换区域 --- */
+        .content-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .content-section {
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 描述文字 --- */
+        .description {
+            max-width: 900px;
+            text-align: justify;
+            text-align-last: center;
+            font-size: 14px;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 50px;
+            padding: 0 20px;
+            min-height: 80px; /* 保持高度占位 */
+        }
+
+        /* --- Grid 系统 --- */
+        .grid-4-col {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 40px;
+        }
+
+        .grid-3-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0; /* 3列之间紧凑一些，用border分隔 */
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 40px;
+        }
+
+        /* --- 卡片/列样式 --- */
+        .company-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        /* 列之间的分割线 (仅用于第2个界面) */
+        .grid-3-col .company-col:not(:last-child):after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        /* --- 按钮盒子 --- */
+        .name-box {
+            width: 100%;
+            padding: 12px 0;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.05);
+            font-size: 16px;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+            transition: all 0.4s ease;
+        }
+
+        /* --- 交互效果: 悬停列 -> 框变白, Logo放大 --- */
+        .company-col:hover .name-box {
+            background-color: #ffffff;
+            border-color: #ffffff;
+            color: #0b1d55;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+
+        .company-col:hover .logo-area-scale {
+            transform: scale(1.15); /* 整体放大 */
+        }
+
+        /* --- Logo 区域容器 --- */
+        .logo-area-scale {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* --- Logo 文字模拟 --- */
+        .logo-img {
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- 界面 1 (运营) Logo 样式 --- */
+        .single-logo-box { height: 60px; display: flex; align-items: center; }
+        .lenovo { font-size: 26px; font-style: italic; font-weight: bold; letter-spacing: -1px; }
+        .levima { font-size: 24px; font-weight: bold; }
+        .joyvio-group { display: flex; flex-direction: column; }
+        .bil { font-size: 30px; font-weight: 900; letter-spacing: -2px; }
+
+        /* --- 界面 2 (孵化) Logo 排版 --- */
+        /* 内部小网格 */
+        .logo-subgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2列 */
+            gap: 20px 10px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        /* 跨列居中 (用于3个Logo的情况，最后一行居中) */
+        .span-2-center {
+            grid-column: span 2;
+            justify-self: center;
+        }
+
+        /* 小Logo样式微调 */
+        .sm-logo {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            justify-content: center;
+        }
+        .sm-logo img, .sm-logo .icon {
+            height: 16px;
+            width: 16px;
+            background: rgba(255,255,255,0.2); /* 占位符图标 */
+            border-radius: 2px;
+        }
+        .sm-logo-text { font-weight: bold; white-space: nowrap; }
+        
+        /* 特殊字体模拟 */
+        .fullhan { font-style: italic; font-weight: 800; font-size: 14px; }
+        .lakala { font-weight: bold; }
+        .hony { font-family: serif; }
+
+        /* --- 右侧悬浮圆点 --- */
+        .side-nav {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 20;
+        }
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+        .nav-dot.active {
+            background-color: #fff;
+            border-color: #fff;
+        }
+
+        /* --- 背景水印 --- */
+        .bg-watermark {
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 200px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.02);
+            pointer-events: none;
+            z-index: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- 底部箭头 --- */
+        .arrow-down {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            width: 30px;
+            height: 30px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(45deg);
+            opacity: 0.7;
+            z-index: 20;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-watermark">Investment</div>
+
+    <header>
+        <div class="header-left">
+            <div class="logo-text">联想控股<br><span style="font-size:10px; font-weight:normal;">LEGEND HOLDINGS</span></div>
+            <div class="stock-code">股票代码: 3396.HK</div>
+            <div class="lang-switch"><span class="active">中文</span> / EN</div>
+        </div>
+        <div class="menu-icon">
+            <div class="menu-dot"></div><div class="menu-dot"></div>
+            <div class="menu-dot"></div><div class="menu-dot"></div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <h1>业务布局</h1>
+
+        <div class="tabs">
+            <div class="tab-item active" id="tab-1" onmouseover="switchTab('operation')">产业运营</div>
+            <div class="tab-item" id="tab-2" onmouseover="switchTab('incubation')">产业孵化与投资</div>
+        </div>
+
+        <div class="content-wrapper">
+            
+            <div id="content-operation" class="content-section active">
+                <p class="description">
+                    联想控股为大股东，通过切实的资源配置、有效的管控模式和广泛的赋能提升，与优秀领军人才深度合作，共同巩固其行业地位，深化企业的核心竞争力，以打造公司的产业支柱，为股东创造长期、稳健的回报。联想控股致力于在聚焦领域打造出一批领先企业，为社会提供优质的产品与服务，并带动相关产业链上中小企业的发展，推动整体产业的进步。
+                </p>
+
+                <div class="grid-4-col">
+                    <div class="company-col">
+                        <div class="name-box">联想集团</div>
+                        <div class="logo-area-scale single-logo-box">
+                            <span class="logo-img lenovo">Lenovo.</span>
+                        </div>
+                    </div>
+                    <div class="company-col">
+                        <div class="name-box">联泓新科</div>
+                        <div class="logo-area-scale single-logo-box">
+                            <span class="logo-img levima">levima 联泓</span>
+                        </div>
+                    </div>
+                    <div class="company-col">
+                        <div class="name-box">佳沃集团</div>
+                        <div class="logo-area-scale single-logo-box joyvio-group">
+                            <span class="logo-img" style="font-size:18px; font-weight:bold;">佳沃集团</span>
+                            <span class="logo-img" style="font-size:12px;">JOYVIO GROUP</span>
+                        </div>
+                    </div>
+                    <div class="company-col">
+                        <div class="name-box">卢森堡国际银行</div>
+                        <div class="logo-area-scale single-logo-box">
+                            <span class="logo-img bil">BIL</span>
+                            <span style="font-size:8px; margin-left:5px; text-align:left; line-height:1.2;">BANQUE<br>INTERNATIONALE<br>À LUXEMBOURG</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-incubation" class="content-section">
+                <p class="description">
+                    联想控股面向创业或成长期企业，通过孵化或直接与间接投资，以股权资本、金融支持、管理顾问资源等多种方式，支持实体经济，特别是科技创新企业的发展。产业孵化与投资也是联想控股价值增长与支柱产业打造的重要来源之一。
+                </p>
+
+                <div class="grid-3-col">
+                    
+                    <div class="company-col">
+                        <div class="name-box">上市公司</div>
+                        <div class="logo-area-scale logo-subgrid">
+                            <div class="sm-logo"><span class="fullhan">Fullhan</span></div>
+                            <div class="sm-logo"><div class="icon"></div><span class="lakala">拉卡拉</span></div>
+                            <div class="sm-logo span-2-center"><div class="icon"></div><span>EAL 东航物流</span></div>
+                        </div>
+                    </div>
+
+                    <div class="company-col">
+                        <div class="name-box">基金管理公司</div>
+                        <div class="logo-area-scale logo-subgrid">
+                            <div class="sm-logo"><div class="icon"></div><span>君联资本</span></div>
+                            <div class="sm-logo"><div class="icon">★</div><span>联想之星</span></div>
+                            <div class="sm-logo span-2-center"><div class="icon" style="border-radius:50%"></div><span class="hony">弘毅投资</span></div>
+                        </div>
+                    </div>
+
+                    <div class="company-col">
+                        <div class="name-box">非上市公司</div>
+                        <div class="logo-area-scale logo-subgrid">
+                            <div class="sm-logo"><div class="icon"></div><span>正奇金融</span></div>
+                            <div class="sm-logo"><div class="icon"></div><span>君创租赁</span></div>
+                            
+                            <div class="sm-logo"><span class="fullhan" style="font-size:12px">raycom</span><span>融科智地</span></div>
+                            <div class="sm-logo"><div class="icon"></div><span>上海德济医院</span></div>
+                            
+                            <div class="sm-logo"><span style="font-weight:900">HKB</span><span>汉口银行</span></div>
+                            <div class="sm-logo"><span style="font-weight:900; color:#aaa">H</span><span>现代保险</span></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="side-nav">
+        <div class="nav-dot"></div>
+        <div class="nav-dot"></div>
+        <div class="nav-dot active"></div>
+        <div class="nav-dot"></div>
+    </div>
+
+    <div class="arrow-down"></div>
+
+    <script>
+        function switchTab(tabName) {
+            // 获取DOM元素
+            const tab1 = document.getElementById('tab-1');
+            const tab2 = document.getElementById('tab-2');
+            const contentOp = document.getElementById('content-operation');
+            const contentIn = document.getElementById('content-incubation');
+
+            if (tabName === 'operation') {
+                // 激活样式
+                tab1.classList.add('active');
+                tab2.classList.remove('active');
+                // 显示内容
+                contentOp.classList.add('active');
+                contentIn.classList.remove('active');
+            } else if (tabName === 'incubation') {
+                // 激活样式
+                tab2.classList.add('active');
+                tab1.classList.remove('active');
+                // 显示内容
+                contentIn.classList.add('active');
+                contentOp.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
